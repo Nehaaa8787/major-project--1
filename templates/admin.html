@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | CottonSense{% endblock %}
+
+{% block content %}
+
+{% if not logged_in %}
+
+<section class="admin-login-section">
+
+    <div class="admin-login-card">
+        <span class="eyebrow">RESTRICTED ACCESS</span>
+        <h1>Administrator Login</h1>
+        <p>Sign in to access feedback management and model operations.</p>
+
+        <form method="POST">
+            <input type="password"
+                   name="password"
+                   placeholder="Enter admin password"
+                   required>
+
+            <button type="submit" class="btn-primary full-width">
+                Login
+            </button>
+        </form>
+    </div>
+
+</section>
+
+{% else %}
+
+<section class="section admin-dashboard">
+
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">COTTONSENSE CONTROL PANEL</span>
+            <h1>Admin Dashboard</h1>
+            <p>Feedback monitoring and model management.</p>
+        </div>
+
+        <a href="{{ url_for('admin_logout') }}" class="btn-secondary">
+            Logout
+        </a>
+    </div>
+
+    <div class="admin-stats">
+
+        {% for key, value in summary.items() %}
+        <div class="stat-card">
+            <span>{{ key|replace("_", " ")|title }}</span>
+            <strong>{{ value }}</strong>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="admin-panel">
+        <h2>Incremental Training</h2>
+
+        <p>
+            Run the existing incremental training script using
+            the verified feedback dataset. Review validation metrics
+            before activating any new checkpoint.
+        </p>
+
+        <form method="POST" action="{{ url_for('admin_train') }}"
+              onsubmit="return confirm('Start incremental training?');">
+
+            <button class="btn-primary" type="submit">
+                Start Incremental Training
+            </button>
+
+        </form>
+    </div>
+
+    <div class="admin-panel">
+        <h2>Feedback Records</h2>
+
+        {% if records %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feedback ID</th>
+                        <th>Predicted Label</th>
+                        <th>Corrected Label</th>
+                        <th>Verification</th>
+                        <th>Duplicate</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.get("feedback_id", "") }}</td>
+                        <td>{{ record.get("predicted_label", "") }}</td>
+                        <td>{{ record.get("corrected_label", "") }}</td>
+                        <td>{{ record.get("verification_status", "") }}</td>
+                        <td>{{ record.get("duplicate_status", "") }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p>No feedback records are currently available.</p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | CottonSense</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="welcome-page">
+
+<div class="welcome-overlay"></div>
+
+<div class="welcome-content">
+    <img src="{{ url_for('static', filename='images/logo.png') }}"
+         alt="CottonSense Logo">
+
+    <h1>CottonSense</h1>
+
+    <p>Smarter Detection. Healthier Cotton. Better Harvests.</p>
+
+    <div class="welcome-loader"></div>
+</div>
+
+<script>
+    setTimeout(() => {
+        window.location.href = "{{ url_for('home') }}";
+    }, 5500);
+</script>
+
+</body>
+</html>

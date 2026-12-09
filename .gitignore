@@ -1,0 +1,23 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+
+dataset/
+dataset_7class_updated_split/
+dataset_cleaned/
+dataset_final/
+dataset_final_split/
+dataset_split/
+feedback_data/
+feedback_dataset/
+JPEGImages/
+JPEGImages - Copy/
+leaf_disease_data/
+PMD/
+pmd_candidates_clean/
+outputs/
+static/uploads/
+agricultural_knowledge/
+
+PMD_Duplicate_Review.pdf

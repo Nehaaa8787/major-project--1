@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Library | CottonSense{% endblock %}
+
+{% block content %}
+
+<section class="page-hero disease-hero">
+    <div>
+        <span class="eyebrow">COTTON HEALTH KNOWLEDGE</span>
+        <h1>Cotton Disease Library</h1>
+        <p>Explore the seven categories supported by our AI model.</p>
+    </div>
+</section>
+
+<section class="section disease-section">
+
+    <div class="section-heading">
+        <span>SUPPORTED CATEGORIES</span>
+        <h2>Recognize the Signs</h2>
+        <p>Learn about common symptoms and general management considerations.</p>
+    </div>
+
+    <div class="disease-grid">
+
+        {% for name, info in diseases.items() %}
+
+        <article class="disease-card">
+
+            <div class="disease-number">
+                {{ "%02d"|format(loop.index) }}
+            </div>
+
+            <h3>
+                {% if name == "bacterial_blight" %}
+                    Bacterial Blight
+                {% elif name == "curl_virus" %}
+                    Cotton Leaf Curl Virus
+                {% elif name == "fussarium_wilt" %}
+                    Fusarium Wilt
+                {% elif name == "healthy" %}
+                    Healthy Leaf
+                {% else %}
+                    {{ name }}
+                {% endif %}
+            </h3>
+
+            <p>{{ info.description }}</p>
+
+            <h4>Common Symptoms</h4>
+
+            <ul>
+                {% for symptom in info.symptoms %}
+                    <li>{{ symptom }}</li>
+                {% endfor %}
+            </ul>
+
+            <div class="management">
+                <strong>Management considerations</strong>
+                <p>{{ info.management }}</p>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+streamlit
+torch
+torchvision
+Pillow
+numpy
+pandas
+scikit-learn
+google-genai
+requests
+python-dotenv

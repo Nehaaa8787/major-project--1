@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}AI Detection | CottonSense{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-hero detection-hero">
+    <div>
+        <span class="eyebrow">POWERED BY DEEP LEARNING</span>
+        <h1>AI Cotton Leaf Detection</h1>
+        <p>Upload a cotton leaf image to analyze its condition.</p>
+    </div>
+</section>
+
+
+<section class="section detection-section">
+
+    <!-- IMAGE UPLOAD -->
+
+    <div class="upload-card">
+
+        <div class="section-heading">
+            <span>IMAGE ANALYSIS</span>
+            <h2>Upload Your Cotton Leaf</h2>
+            <p>Supported formats: JPG, JPEG and PNG.</p>
+        </div>
+
+        <form id="uploadForm">
+
+            <label for="imageInput"
+                   class="upload-area"
+                   id="uploadArea">
+
+                <div class="upload-icon">↑</div>
+
+                <h3>Drag and drop your image here</h3>
+
+                <p>or click to browse files</p>
+
+                <span>JPG · JPEG · PNG</span>
+
+                <input type="file"
+                       id="imageInput"
+                       name="image"
+                       accept=".jpg,.jpeg,.png"
+                       hidden>
+
+            </label>
+
+
+            <div id="previewContainer"
+                 class="preview-container hidden">
+
+                <img id="imagePreview"
+                     alt="Selected cotton leaf">
+
+                <button type="button"
+                        id="removeImage"
+                        class="remove-btn">
+
+                    Remove image
+
+                </button>
+
+            </div>
+
+
+            <button type="submit"
+                    id="analyzeBtn"
+                    class="btn-primary full-width">
+
+                Analyze Leaf
+
+            </button>
+
+        </form>
+
+
+        <div id="loading" class="loading hidden">
+
+            <div class="spinner"></div>
+
+            <p>Analyzing your cotton leaf. Please wait...</p>
+
+        </div>
+
+
+        <div id="errorMessage"
+             class="error-message hidden">
+        </div>
+
+    </div>
+
+
+    <!-- PREDICTION RESULTS -->
+
+    <div id="resultSection" class="result-card hidden">
+
+        <span class="result-label">ANALYSIS RESULT</span>
+
+        <h2 id="predictionTitle">Prediction</h2>
+
+        <div class="result-status"
+             id="predictionStatus"></div>
+
+
+        <div class="result-details">
+
+            <div>
+                <span>Confidence</span>
+                <strong id="confidenceValue">--</strong>
+            </div>
+
+            <div>
+                <span>Stage 1</span>
+                <strong id="stage1Value">--</strong>
+            </div>
+
+            <div>
+                <span>Stage 2</span>
+                <strong id="stage2Value">--</strong>
+            </div>
+
+        </div>
+
+
+        <h3>Class Probabilities</h3>
+
+        <div id="probabilityList"></div>
+
+
+        <h3>Prototype Evidence</h3>
+
+        <div id="prototypeList"></div>
+
+
+        <!-- LOCATION FEATURE -->
+
+        <div class="location-section">
+
+            <span class="eyebrow">
+                LOCATION-BASED AGRICULTURAL SUPPORT
+            </span>
+
+            <h2>Get Location-Based Recommendations</h2>
+
+            <p>
+                Select your village, town or district to receive
+                agricultural guidance relevant to your region,
+                including weather-based recommendations.
+            </p>
+
+
+            <h3>Enter Your Location Manually</h3>
+
+
+            <div class="manual-location">
+
+                <input type="text"
+                       id="manualLocation"
+                       placeholder="Enter village, town, district or city">
+
+                <button type="button"
+                        id="searchLocationBtn"
+                        class="btn-primary">
+
+                    Search Location
+
+                </button>
+
+            </div>
+
+
+            <!-- FIXED LOCATION ERROR ELEMENT -->
+
+            <div id="locationError"
+                 class="hidden error-message">
+            </div>
+
+
+            <!-- SEARCH RESULTS -->
+
+            <div id="locationResults" class="hidden">
+
+                <h3>Select Your Correct Location</h3>
+
+                <div id="locationOptions"></div>
+
+            </div>
+
+
+            <!-- MAP -->
+
+            <div id="mapContainer" class="hidden">
+
+                <h3>Confirm Your Location</h3>
+
+                <p>
+                    You can drag the marker to adjust your location.
+                </p>
+
+                <div id="locationMap"
+                     style="height:400px;width:100%;border-radius:12px;">
+                </div>
+
+                <div id="selectedLocation"></div>
+
+
+                <button type="button"
+                        id="confirmLocationBtn"
+                        class="btn-primary">
+
+                    Confirm Location
+
+                </button>
+
+
+                <p id="confirmationMessage"></p>
+
+            </div>
+
+        </div>
+
+
+        <!-- AI FARMING ASSISTANT -->
+
+        <section id="cottonChatSection"
+                 class="cotton-chat-section">
+
+            <div class="chat-heading">
+
+                <h2>🌱 CottonSense AI Farming Assistant</h2>
+
+                <p>
+                    Get intelligent assistance for cotton diseases,
+                    crop management, prevention and weather conditions.
+                </p>
+
+            </div>
+
+
+            <div class="chat-context">
+
+                <div>
+                    <strong>Detected Disease:</strong>
+
+                    <span id="chatDisease">
+                        Analyze a leaf to get started.
+                    </span>
+                </div>
+
+                <div>
+                    <strong>Selected Location:</strong>
+
+                    <span id="chatLocation">
+                        Not selected
+                    </span>
+                </div>
+
+            </div>
+
+
+            <div id="chatMessages" class="chat-messages">
+
+                <div class="chat-message bot-message">
+
+                    <div class="message-label">
+                        CottonSense AI
+                    </div>
+
+                    <div class="message-content">
+                        Hello! I am your CottonSense AI Farming Assistant.
+
+                        You can ask me about cotton diseases,
+                        disease management, prevention, rainfall,
+                        humidity, irrigation and crop care.
+
+                        How can I help you today?
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUGGESTED QUESTIONS -->
+
+            <div class="chat-suggestions">
+
+                <button type="button"
+                        class="chat-suggestion"
+                        data-question="How can I manage the detected disease?">
+
+                    Disease Management
+
+                </button>
+
+
+                <button type="button"
+                        class="chat-suggestion"
+                        data-question="What preventive measures should I follow?">
+
+                    Prevention
+
+                </button>
+
+
+                <button type="button"
+                        class="chat-suggestion"
+                        data-question="How will the upcoming weather affect my cotton crop?">
+
+                    Weather Advice
+
+                </button>
+
+
+                <button type="button"
+                        class="chat-suggestion"
+                        data-question="What should I do immediately to protect my cotton crop?">
+
+                    Immediate Actions
+
+                </button>
+
+            </div>
+
+
+            <!-- CHAT INPUT -->
+
+            <div class="chat-input-area">
+
+                <textarea id="chatInput"
+                          placeholder="Ask anything about your cotton crop..."
+                          rows="2"
+                          maxlength="1500"></textarea>
+
+                <button type="button"
+                        id="chatSendBtn">
+
+                    Send
+
+                </button>
+
+            </div>
+
+
+            <div id="chatLoading"
+                 class="chat-loading hidden">
+
+                CottonSense AI is preparing your answer...
+
+            </div>
+
+
+            <div class="chat-footer">
+
+                <button type="button"
+                        id="clearChatBtn">
+
+                    Clear Conversation
+
+                </button>
+
+                <p>
+                    Agricultural guidance should be verified with
+                    qualified local agricultural experts before
+                    applying chemical treatments.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEEDBACK -->
+
+        <div class="feedback-area">
+
+            <h3>Was this prediction correct?</h3>
+
+            <div class="feedback-buttons">
+
+                <button type="button"
+                        onclick="sendFeedback('yes')"
+                        class="btn-primary">
+
+                    Yes, correct
+
+                </button>
+
+
+                <button type="button"
+                        onclick="showCorrection()"
+                        class="btn-secondary">
+
+                    No, incorrect
+
+                </button>
+
+            </div>
+
+
+            <div id="correctionArea" class="hidden">
+
+                <label for="correctedLabel">
+                    Select the correct category
+                </label>
+
+                <select id="correctedLabel">
+
+                    {% for label in class_names %}
+
+                    <option value="{{ label }}">
+                        {{ label }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <button type="button"
+                        onclick="sendFeedback('no')"
+                        class="btn-primary">
+
+                    Submit Correction
+
+                </button>
+
+            </div>
+
+
+            <p id="feedbackMessage"></p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% endblock %}
